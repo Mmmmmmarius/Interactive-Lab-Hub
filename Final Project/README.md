@@ -50,19 +50,14 @@ I wanted to secure the lid without adding screws and still be able to take the P
 
 ## 2. Functioning project
 
-The prototype lets me capture a conversation, review a suggested update and save it to a private file that an assistant can read. I tested this handoff in a sandbox. Connecting Muse and changing an existing reminder still require a separate integration.
+The prototype lets me capture a conversation, review a suggested update and save it to a private file that an assistant can read. 
 
-### A conversation, a button press and a note
-
-1. **Start with consent.** The first boot is muted. Press A to listen. The green screen shows the microphone state, sound level and amount of speech captured. English and Chinese share one transcript.
-2. **Mark a moment.** Press B as a conversation gets interesting. The device records a timestamp and briefly confirms the mark. The processor can use the preceding two minutes and the following 30 seconds as context.
-3. **Mute and verify.** Press A again. The interface continues to report an open microphone until the listener confirms it has closed. If the listener stops reporting, the screen says the microphone state is unknown.
-4. **Finish the session.** After muting, hold B to put the device to sleep. Putting it to sleep while listening can schedule a morning restart.
-5. **Review the day.** Open the daily digest, choose a note and expand its source. Keep or drop the note. Undo withdraws a saved note from the managed file. An assistant that already copied the note may still have it.
+### Interactions:
+1. Press button A to listen. The green screen shows the microphone state, sound level and amount of speech captured. 
+2. Press button B as a conversation gets interesting. The device records a timestamp and briefly confirms the mark. The processor can use the preceding two minutes and the following 30 seconds as context.
+3. Hold B to put the device to sleep. Putting it to sleep while listening can schedule a morning restart.
 
 ![Rendered states for listening, muted, sleeping, pending microphone changes, review and overnight status](images/panel-states.png)
-
-*Software renders at the display's native 240 × 135 resolution. The revised status and review screens have been tested in software. The photograph above shows the hardware.*
 
 ### What runs where
 
@@ -83,7 +78,6 @@ flowchart TD
     K --> F[Optional private memory file]
 ```
 
-Speech samples stay in memory during recognition. The Pi stores text and timestamps. It cannot reliably identify who is speaking. A statement from someone nearby can enter the transcript, which is why consent, visible status and a physical way to stop capture matter.
 
 The live view starts with an empty page. Only utterances that begin after the page opens appear. New lines arrive after a pause and local recognition. This lets me show the device in class without displaying a previous conversation.
 
@@ -99,51 +93,62 @@ In my tests on Windows the same local model made both passes. The archive includ
 
 ## 3. Documentation of design process
 
-### From the physical prototype to the enclosure
+### From an English chatterbox to a bilingual listener
 
-The [measurement photo](images/prototype.jpg) shows why the microphone needs its own opening. It extends beyond the board, and the display sits above the GPIO header. The [two CAD drafts](#enclosure-concept-drafts-in-openscad) document how the enclosure developed around those constraints. My original classroom sketches and handwritten notes are not included here.
+The first participant in [Lab 3](https://github.com/Mmmmmmarius/Interactive-Lab-Hub/blob/Fall2026/Lab%203/README.md#what-worked-well-about-the-system-and-what-didnt) wanted the chatterbox to support more languages. At the time, I looked into a voice that could speak both Chinese and English. When I reused the audio setup for Harangue, I found the same limitation on the listening side. The `base.en` model I was running with faster-whisper could only transcribe English.
 
-### What changed during the build
+I used the Mini PiTFT and buttons I had tried in [Lab 4](https://github.com/Mmmmmmarius/Interactive-Lab-Hub/blob/Fall2026/Lab%204/README.md#attempting-the-tft-display-and-start-button) to show and control the microphone state. To handle both Chinese and English, I kept Silero for speech detection and tried replacing Whisper with SenseVoice Small.
 
-| Test or observation | Revision |
-| --- | --- |
-| On the first evening, the screen switched to sleep 17 seconds after I pressed Listen. It treated a missing last-speech timestamp as a long silence. | Start the quiet interval when listening begins. A person who turns it on late at night gets the full interval. |
-| My short remarks took almost as long to decode as they took to say. The original English recognizer also missed the Chinese half of my day. | Switch to SenseVoice Small. Keep the original recognizer as a comparison and an optional fallback. |
-| The button could request mute before the microphone had actually closed. | Separate the requested mode from the microphone heartbeat. Show the transition and discard queued speech on mute. |
-| Showing a running transcript could reveal what happened before someone walked up. | Give the live view its own start time and keep the archive separate. |
-| Very short recognition fragments sometimes came back in the wrong language. | Retry out-of-set detections in English and Chinese. Use a longer pause before splitting an utterance. |
-| Short, clean test sentences produced useful notes. Continuous explanations could still turn into a string of incomplete sentences. | Keep the original lines attached, distinguish ideas from observations and make every decision reversible. Grouping adjacent lines helped recover context in a separate experiment, but also introduced factual errors. The archive retains the tested default. |
+On one day, my average utterance lasted just 2.6 seconds. I wanted to know how long I would wait for a line to appear after each pause. I tested both models on the same Pi 5 without a fan.
 
-### Measurements that changed the architecture
-
-I compared the recognizers on the same Pi. For the short-utterance test I measured the time spent decoding 2.5 seconds of speech. The thermal measurements came from a separate continuous-speech test.
-
-| Pi measurement | faster-whisper base.en | SenseVoice Small |
+| Test | Whisper base.en | SenseVoice Small |
 | --- | ---: | ---: |
-| Decode time per 2.5-second remark | 1.63 s | 0.13 s |
-| Peak temperature during continuous speech | 73.3 °C | 67.8 °C |
+| Time to decode 2.5 seconds of speech, excluding the pause | 1.63 s | 0.13 s |
+| Peak temperature in a separate continuous speech test | 73.3 °C | 67.8 °C |
+| Word errors across four synthetic English clips | 0 | 2 |
 
-The faster model made two word errors in the short English comparison where Whisper made none. Its speed and bilingual support were more useful for this interaction. Decode time excludes the pause before the recognizer starts.
+SenseVoice correctly transcribed the Mandarin and English samples supplied with the model. I chose it for the shorter wait and bilingual support despite the two English errors.
 
-A separate two-core trial of the 4B language model on the uncooled Pi reached 84 °C in about 36 seconds and stopped before it completed a sample. That result is why my tested configuration gives the Pi the listening job and runs the larger model on the computer.
+### When the screen went black
 
-### The first print
+Next I tried running Qwen3.5 4B on the Pi to pick out important moments. About six minutes into a continuous four-core test, the screen went black. The logs showed an unexpected reset. The Pi eventually sat with only the red light on until I pressed the power button.
 
-I confirmed that the assembly needed 26 mm of internal height. Both [enclosure drafts](#enclosure-concept-drafts-in-openscad) preserve that clearance and the six ventilation slots above the processor. I started the first print at MakerLAB using the two-piece design. The slide-lock version has been checked digitally. I still need to test the fit and temperature during an extended run with the lid on.
+The processor had been throttling at 84–87 °C. I had no voltage readings for that run, so I couldn't tell whether heat, power delivery or both contributed to the reset.
 
-### What happened to the flight reminder
+I let the Pi cool to 65 °C and tried again with two cores. In 36 seconds it reached 84 °C. The test script stopped Qwen before it finished one sample. I kept transcription on the Pi and moved the overnight analysis to my computer.
 
-I tested the travel example with fictional text and a local Qwen model on Windows. Each trial began with “I'm going to Boston in June. I need to look for flights.” I varied the lunch conversation and checked the digest and the saved notes.
+### A case that fit but didn't hold the Pi still
 
-| Update at lunch | What the software returned |
+At MakerLAB, my file was sliced for a Bambu X1C, but the available printer was an X2D. I resliced the [same tray and lid](hardware/v1/) for the X2D.
+
+I had allowed 26 mm of internal height for the assembled device. When I put the Pi in the first print, there was too much room inside to hold it securely. In the [second design](#enclosure-concept-drafts-in-openscad), I added stops inside the lid to hold the rubber base down without pressing on the board. Two sliding keys keep the lid attached to the tray. I checked the geometry digitally. The fit and temperature with the lid on still need a physical test.
+
+### Comparing Codex and Qwen on the same transcript
+
+I gave Codex and Qwen the same 120 lines from one day of transcription. An earlier Codex review had identified seven project topics. I counted a topic as complete if I could understand the main point from the note alone. A note that kept the time of an event but lost what was supposed to happen counted as partial.
+
+| Workflow | Codex | Local Qwen3.5 4B |
+| --- | --- | --- |
+| Early version requiring exact quotes from individual lines | No complete topics | No complete topics |
+| Revised version using line numbers to retrieve the original words | All seven topics recovered | One complete, three partial and three missed |
+
+The way I passed the text to the model mattered. A single explanation often spanned several lines. In the early Codex run, only six groups of evidence made it through the first filter. The second pass discarded all six.
+
+In the revised runs, both models received the same calendar excerpts. Codex read the full day with three additional project notes. Qwen needed two batches to fit its context window. Its second pass marked all 13 notes as supported, yet each cited only one line and none qualified as a dashboard priority. Since Codex helped define the seven topics and had more context, these results compare the two workflows on one day. I would need a separate reference list and identical inputs to isolate the effect of model choice.
+
+#### What happened to the flight reminder
+
+I tested the opening example separately with [fictional conversations](testing/replay_travel.py) and local Qwen. Each trial began with “I'm going to Boston in June. I need to look for flights.”
+
+| Update at lunch | What appeared in the digest |
 | --- | --- |
-| “I might cancel my June trip to Boston.” | The digest was empty. It also omitted the morning task. |
-| “I've canceled my June trip to Boston. I don't need to look for flights anymore.” | The digest showed the cancellation and omitted the flight search. |
-| “My friend canceled her June trip to Boston. I'm still going.” | The note included both statements. It still contained my friend's plans. |
+| “I might cancel my June trip to Boston.” | The digest was empty. Even the morning task was missing. |
+| “I've canceled my June trip to Boston. I don't need to look for flights anymore.” | The cancellation appeared and the flight search disappeared. |
+| “My friend canceled her June trip to Boston. I'm still going.” | One note combined our plans. |
 
-I then moved the explicit cancellation to the next day. On the first night I kept “I need to look for flights.” The note had already lost the destination and month. The next digest was empty, and the old task remained until I used Undo. A future review screen needs to show the old task next to the new quote so I can confirm which plan changed.
+When I saved the flight search and canceled the next day, the new digest was empty. The old task stayed until I clicked **Undo**. The review screen needs to show the saved task beside the new quote so I can check which plan changed.
 
-The [replay](testing/replay_travel.py) uses typed examples and temporary storage. It tests the night processor and saved notes independently of the microphone, participants and Muse.
+*I used Codex to check the test records and help write this section.*
 
 ## 4. Archive and reproduction
 
@@ -180,18 +185,8 @@ In a bench test on the Pi, a software mute command closed the capture stream. Re
 
 The participant study and video are pending. The next test asks someone to check which flight task is still saved, find the source and withdraw the outdated note. I will compare their expectations with the saved notes and repeat the task after revising the design.
 
-## 6. Reflections on process
-
-My individual reflection is a separate course submission.
-
-## 7. Group work distribution questionnaire
-
-Solo project by Hanle Gu. I was responsible for the device design, hardware integration, software, testing and documentation. There were no student teammates. The separate course questionnaire is not included here.
-
+## 
 ## AI use
 
-I supplied the hardware photographs, confirmed the enclosure height and chose to work on the case before the laptop mount. Claude Code produced the starting model for a bare board. OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts.
-
-Claude Code also helped turn the project plan into a build schedule, worked on the original capture and review software and benchmarks, and drafted the initial documentation. Codex helped with the Pi display and capture controls, model adapters, evidence checking, dashboard, memory connector, evaluation, the fictional travel replay and editing this write-up. I also used language models inside the prototype to generate and check note candidates.
-
-The concept came from my own class work. The early sketches and personal reflection have been left for me to supply independently. The example dashboard uses fictional data. Software tests and generated examples are identified separately from participant evidence.
+OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts.
+Claude Code also helped turn the project plan into a build schedule, worked on the original capture and review software and benchmarks, and drafted the initial documentation. 
