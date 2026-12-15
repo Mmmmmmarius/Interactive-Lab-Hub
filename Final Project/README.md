@@ -6,6 +6,10 @@
 
 https://github.com/user-attachments/assets/100f6fc6-75ca-4d6e-aac9-4fb0f6ff417b
 
+[Try the offline demo](harangue-next/README.md#try-it-without-a-pi) · [Build the device](#4-archive-and-reproduction) · [Print the case](hardware/README.md) · [Testing protocol](testing/protocol.md)
+
+## 1. Concept
+
 I use Muse, an always-on AI assistant, to keep track of everyday tasks. I appreciate being reminded about things I might otherwise forget. What frustrates me is how long those reminders can outlast the plans behind them. I might ask Muse to help me plan a trip and look for flights, then decide a few days later to cancel. Unless I specifically remember to tell Muse, it keeps nudging me to book a flight I no longer need.
 
 I realized that I share changes like this in everyday conversations with friends, classmates, and family. I might mention over lunch that the trip is off, but it rarely occurs to me to open a separate chat just to tell Muse the same thing. My goal with Harangue is to help an assistant stay up to date without making me repeat myself. With everyone’s consent, Harangue would use on-device speech recognition to transcribe conversations and a small local language model to flag relevant moments. A more capable model would then turn those moments into updates I could review before sharing them with my assistant.
@@ -14,9 +18,7 @@ I realized that I share changes like this in everyday conversations with friends
 
 *The prototype I measured for the enclosure. The tape shows the long edge of the assembly, including the protruding microphone.*
 
-[Try the offline demo](harangue-next/README.md#try-it-without-a-pi) · [Build the device](#4-archive-and-reproduction) · [Print the case](hardware/README.md) · [Testing protocol](testing/protocol.md)
-
-## 1. Concept
+### Project plan
 
 I wanted to build on what I learned about speech recognition and local language models in Labs 3 and 4. I planned to mount a Raspberry Pi in a 3D-printed case on the back of my laptop and power it over USB-C. I already carry the laptop, and the person across from me would be able to see whether the microphone was on.
 
@@ -34,7 +36,9 @@ The build changed after I tested it. The Pi handles bilingual speech recognition
 
 ### Enclosure concept drafts in OpenSCAD
 
-I wanted anyone across the table to see whether Harangue was listening and be able to reach the mute button. I measured my Pi 5 with the rubber base, display and USB microphone in place. I used those measurements to develop two enclosure drafts in OpenSCAD with AI assistance.
+I used 3D models in place of hand-drawn sketches for the enclosure. I measured my Pi 5 with the rubber base, display and USB microphone in place, then made both models below in OpenSCAD with help from Codex.
+
+I wanted someone sitting across the table to see whether Harangue was listening and to be able to reach the mute button.
 
 **Draft 1 · A two-piece shell**
 
@@ -46,7 +50,7 @@ The first draft keeps the Pi on its rubber base. The tray supports the edges of 
 
 **Draft 2 · A lid that locks in place**
 
-I wanted to secure the lid without adding screws and still be able to take the Pi out. The second draft adds two short rails. An orange key slides over each rail to hold the tray and lid together. The keys secure the enclosure itself. Mounting it on the laptop remains a separate step.
+The Pi had too much room to move inside the first print. In the second model, stops under the lid press against the rubber base. Two orange keys slide over short rails so I can secure the lid and still take it off without tools. I checked this version in OpenSCAD. I still need to test the fit in a physical print.
 
 ![Second OpenSCAD enclosure draft showing both orange keys installed on the left and the four parts separated on the right](images/enclosure.png)
 
@@ -194,6 +198,12 @@ I tested the controls myself with the Pi in front of my laptop so you can see bo
 
 I mention Whisper in the video. I used it in an earlier build. The [current Pi configuration](harangue-next/pi/config.example.json) uses Silero to detect speech and SenseVoice Small to transcribe it. This demo covers English and Mandarin.
 
+### What happened at the final presentation
+
+When other people tried Harangue at the final presentation on December 7, the USB microphone struggled to pick up their voices over the noise in the room.
+
+I’ve rarely run into this problem in my other tests. I haven’t found a reliable fix with the current microphone. A USB conference microphone was my backup plan from the start. I’d compare the two in the same noisy room, with the speaker at the same distance, to see whether switching microphones helps.
+
 ### Test plan and bench results
 
 The [test protocol](testing/protocol.md) asks whether someone can identify the microphone state, stop listening without instructions, mark a passage and recognize an inaccurate suggestion on the review page. It separates consent to participate from permission to record or share footage.
@@ -204,5 +214,5 @@ For the next test, I plan to ask someone to find the saved flight reminder, chec
 
 ## AI use
 
-OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts. Codex also helped compress and embed the video, check the timestamps and write the video notes in Section 5.
+OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts. Codex also helped describe the two models, compress and embed the video, and check the timestamps. I used it to translate my observations from the final presentation into English.
 Claude Code also helped turn the project plan into a build schedule, worked on the original capture and review software and benchmarks, and drafted the initial documentation. 
