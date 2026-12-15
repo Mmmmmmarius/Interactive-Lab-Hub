@@ -1,0 +1,43 @@
+{
+  "store": "/home/pi/harangue-next/store",
+  "asr_engine": "sensevoice",
+  "sensevoice_dir": "/home/pi/harangue/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17",
+  "asr_language": "auto",
+  "asr_languages": ["zh", "en"],
+  "whisper_model": "base.en",
+  "language": "en",
+  "cpu_threads": 3,
+  "vad_model": "/home/pi/harangue/models/silero_vad.onnx",
+  "require_sensevoice": true,
+  "input_device": "USB PnP",
+  "min_silence": 0.8,
+  "min_speech": 0.3,
+  "max_speech": 28.0,
+  "sleep_after": "23:00",
+  "wake_at": "07:00",
+  "quiet_minutes": 20,
+  "home_ssids": [],
+  "require_home_for_auto_sleep": true,
+  "web_port": 8090,
+  "bind": "127.0.0.1",
+  "trusted_hosts": ["127.0.0.1", "localhost"],
+  "allowed_networks": ["127.0.0.0/8"],
+  "display_address": "localhost:8090",
+  "screen_review": false,
+  "day_rollover_hour": 4,
+  "night": {
+    "timezone": "America/New_York",
+    "from_day": "",
+    "at": "00:30",
+    "provider": "ollama",
+    "model": "qwen3.5:4b",
+    "num_ctx": 16384,
+    "ollama_url": "http://127.0.0.1:11434",
+    "allow_remote": false
+  },
+  "memory": {
+    "harness": "generic",
+    "directory": "",
+    "auto": []
+  }
+}

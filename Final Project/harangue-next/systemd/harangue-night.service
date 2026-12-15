@@ -1,0 +1,12 @@
+[Unit]
+Description=Harangue sealed-day digest and memory delivery
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/harangue-next
+ExecStart=%h/harangue-next/.venv/bin/python -B pi/night.py --config config.json
+EnvironmentFile=-%h/.config/harangue/night.env
+UMask=0077
+NoNewPrivileges=true
+Nice=10
+TimeoutStartSec=2h

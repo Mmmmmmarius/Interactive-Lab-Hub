@@ -1,0 +1,17 @@
+[Unit]
+Description=Harangue screen: Mini PiTFT status and the mute button
+After=harangue-listener.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/harangue-next
+ExecStart=%h/harangue-next/.venv/bin/python -B pi/screen.py --config config.json
+UMask=0077
+NoNewPrivileges=true
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+
+[Install]
+WantedBy=default.target

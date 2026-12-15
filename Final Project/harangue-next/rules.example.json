@@ -1,0 +1,12 @@
+[
+  {
+    "project": "Birch",
+    "phrases": ["I finished the Birch prototype.", "我完成了 Birch 样机。"],
+    "write": "Birch prototype completed."
+  },
+  {
+    "project": "Birch",
+    "phrases": ["I completed {count} Birch tests.", "我完成了 {count} 次 Birch 测试。"],
+    "write": "Completed {count} Birch tests."
+  }
+]

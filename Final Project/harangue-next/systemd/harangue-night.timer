@@ -1,0 +1,11 @@
+[Unit]
+Description=Check for sealed days and pending deliveries
+
+[Timer]
+OnStartupSec=90s
+OnUnitInactiveSec=15min
+AccuracySec=30s
+Unit=harangue-night.service
+
+[Install]
+WantedBy=timers.target

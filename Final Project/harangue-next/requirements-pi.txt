@@ -1,0 +1,6 @@
+-r requirements.txt
+sherpa-onnx>=1.10,<2
+sounddevice>=0.4,<1
+soundfile>=0.12,<1
+Adafruit-Blinka>=8.40
+adafruit-circuitpython-rgb-display>=3

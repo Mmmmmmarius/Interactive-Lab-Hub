@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>Daily digest | Harangue</title>
+<style>
+:root {
+  --paper:#fafbf9; --ink:#172c39; --fade:#556976; --rule:#d9e0e1;
+  --blue:#164eca; --mist:#e8efff; --amber:#924512; --green:#14664d;
+  --mono:ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font:16px/1.5 "Segoe UI Variable", "Segoe UI", system-ui, "Noto Sans CJK SC", sans-serif;
+  color:var(--ink); background:var(--paper);
+}
+* { box-sizing:border-box }
+body, h1, h2, p, blockquote, dl, dd { margin:0 }
+[hidden] { display:none !important }
+button, select { color:inherit; font:inherit; cursor:pointer }
+button, a, .select { display:inline-flex; align-items:center; justify-content:center; gap:.45em;
+  min-height:40px; padding:0 12px; text-decoration:none; color:inherit; border:0;
+  border-radius:7px; background:transparent; font-weight:600; font-size:.9rem }
+button:disabled, .select:has(:disabled) { opacity:.46; cursor:default }
+:is(button:not(:disabled),a,.select:not(:has(:disabled)),summary):hover { background-color:#e7edee }
+:focus-visible, .select:focus-within { outline:3px solid #d57425; outline-offset:3px }
+svg { display:block; width:1.18em; height:1.18em; flex:none; fill:none; stroke:currentColor;
+  stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
+.flex { display:flex; align-items:center; gap:8px }
+.wrap { flex-wrap:wrap }
+.stretch { flex:1; min-width:0 }
+.bordered, .select { border:1px solid #c8d2d5; background:#fff }
+.square { width:40px; padding:0; flex:none; font-size:1.04rem }
+.small { font-size:.84rem; color:var(--fade) }
+.select { position:relative; overflow:hidden }
+.select select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:1rem }
+.shell { width:min(1152px,92%); margin:auto }
+header { border-bottom:1px solid var(--rule); background:white }
+header .shell { min-height:75px; gap:22px }
+.brand { font-size:1.45rem; letter-spacing:-.06em; font-weight:740; padding:0 }
+.brand svg { width:1.55em; height:1.55em; color:var(--blue); stroke-width:2.4 }
+nav { gap:0 }
+nav a { color:var(--fade) }
+nav a[aria-current] { color:var(--blue); background:var(--mist) }
+#capture { margin-left:auto }
+#mic { font-size:.88rem; font-weight:620; white-space:nowrap }
+#mic::before, .dot::before { content:""; width:9px; height:9px; border-radius:50%; background:#778792 }
+#mic[data-state=on] { color:var(--green) }
+#mic[data-state=on]::before { background:#11835b; box-shadow:0 0 0 4px #e0f5ea }
+#mic:is([data-state=unknown],[data-state=error])::before { background:#bd6022 }
+#mode { margin-left:8px }
+#micWarning, .warning { color:var(--amber); font-size:.9rem }
+#micWarning { text-align:right; padding:0 0 10px }
+main { display:grid; grid-template-columns:minmax(0,1fr) minmax(292px,29%); column-gap:6.2%;
+  grid-template-areas:"intro chart" "feed side"; padding:52px 0 80px; align-items:start }
+.intro { grid-area:intro; margin-bottom:34px }
+h1 { font-size:clamp(2.25rem,4.3vw,3.63rem); font-weight:620; line-height:1.13; letter-spacing:-.052em;
+  margin:12px 0 }
+#dayLabel { font-size:1rem; color:var(--fade); font-weight:570 }
+#dayPicker { width:42px; padding:0 }
+#dayPicker svg { width:20px; height:20px }
+#summary { color:var(--fade); font-size:1.02rem }
+#summary strong { font-weight:620; color:var(--ink) }
+#alert { background:#fff3e8; border:1px solid #ecceaf; padding:10px 14px; border-radius:8px;
+  margin-bottom:18px; color:#7b3610; font-size:.9rem }
+#alert button { color:inherit; border-color:currentColor }
+.instrument { grid-area:chart; padding:17px 20px 13px; border-radius:14px; color:#f6faff;
+  background:#193c66; font-size:.85rem; box-shadow:inset 0 0 0 1px #132f52 }
+.instrument h2 { font-size:.9rem; font-weight:580; letter-spacing:-.01em }
+#spanLabel { font: .8rem var(--mono); color:#cdf0ff }
+#hours { display:flex; margin:12px -2px 0; background:repeating-linear-gradient(to top,
+  transparent 0 13px, #ffffff19 13px 14px) }
+#hours button { color:#90ddfd; display:flex; align-items:flex-end; justify-content:space-around;
+  padding:0 2px; gap:3px; height:56px; flex:1; border-radius:4px 4px 0 0 }
+#hours button:disabled { opacity:1 }
+#hours button:is(:hover:not(:disabled),[aria-pressed=true]) { background-color:#426188; color:#fff }
+#hours button[aria-pressed=true] { box-shadow:0 2px #fff }
+#hours i { flex:1; min-width:2px; max-width:11px; background:currentColor; border-radius:2px 2px 0 0 }
+#hours .zero { height:3px; background-color:#7894ac }
+.scale { display:flex; justify-content:space-between; font:.75rem var(--mono); color:#c2d5e7;
+  margin:8px -.48em 0; font-variant-numeric:tabular-nums }
+.feed { grid-area:feed; min-width:0 }
+#brief { margin-bottom:16px }
+#brief h2 { font-size:1rem; letter-spacing:-.018em; margin:0 0 7px }
+#brief button { display:grid; width:100%; grid-template-columns:7.5em minmax(0,1fr) auto;
+  gap:10px; text-align:left; padding:0; min-height:38px; font-size:.93rem; font-weight:450 }
+#brief button:hover { color:var(--blue); background:var(--mist) }
+#brief .type { font-size:.85rem; padding-left:3px }
+#brief .excerpt { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#brief svg { color:var(--fade); width:16px }
+#destination { margin-top:8px; overflow-wrap:anywhere }
+.filters { gap:20px; border-bottom:1px solid #bccbd0 }
+.filters button { position:relative; border-radius:0; padding:0; min-height:50px; color:var(--fade);
+  font-weight:570; font-size:.94rem; gap:6px }
+.filters button span { font-variant-numeric:tabular-nums; font-size:.82rem; color:inherit }
+.filters button[aria-pressed=true] { color:var(--blue) }
+.filters button[aria-pressed=true]::after { content:""; background:var(--blue);
+  position:absolute; inset:auto 0 -1px; height:3px; border-radius:2px }
+.filters button:hover { color:var(--blue); background:none }
+#mobileType { display:none }
+#clear { color:var(--blue); margin-top:14px; background:var(--mist) }
+article { display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px;
+  padding:25px 0; border-bottom:1px solid var(--rule); overflow-wrap:anywhere }
+.time { color:var(--fade); font: .95rem/1.6 var(--mono); font-variant-numeric:tabular-nums }
+.type { color:var(--blue); font-weight:630; font-size:.93rem; gap:6px }
+.type[data-kind=reminder],.type[data-kind=todo],.type[data-kind=deliverable] { color:#7047ac }
+.type[data-kind=question],.type[data-kind=prepare] { color:#90600d }
+.topic { padding-left:10px; margin-left:3px; border-left:1px solid #cbd4d9 }
+.marked { margin-left:auto; color:#895011 }
+.body { font-size:1.12rem; letter-spacing:-.009em; line-height:1.55; margin:9px 0 12px;
+  white-space:pre-wrap; text-wrap:pretty }
+.badge { font-size:.78rem; color:#415868; background:#ebf0f3; padding:3px 8px; border-radius:5px;
+  font-weight:530; letter-spacing:.008em; line-height:1.45 }
+.good { background:#e0f2e9; color:#11604a }
+.caution { background:#fff0da; color:var(--amber) }
+.due { font-size:.9rem; font-weight:600; color:#694395; margin-bottom:12px }
+.warning { margin-top:8px }
+.actions { margin-top:15px; gap:6px }
+.actions button { min-width:78px }
+.actions .evidence { margin-right:auto; min-width:0; padding:0 4px; margin-left:-4px;
+  color:var(--fade); font-size:.88rem; font-weight:580 }
+.evidence[aria-expanded=true] svg { transform:rotate(180deg) }
+.keep { background:var(--blue); color:white }
+.keep:not(:disabled):hover { background:#093ca8 }
+.decision { font-size:.9rem; color:var(--green); font-weight:600; margin-left:auto }
+.dropped { color:var(--fade) }
+.sources { margin-top:12px; padding:8px 16px; border-left:3px solid #98afda;
+  background:#eef3f7; border-radius:0 8px 8px 0 }
+.sources blockquote { line-height:1.55; padding:8px 0; font-size:.96rem; white-space:pre-wrap }
+.sources time { display:block; font: .8rem/1.65 var(--mono); color:var(--fade) }
+.sources p { padding:7px 0 }
+#empty { padding:44px 0; font-size:1rem; color:var(--fade); max-width:54ch }
+aside { grid-area:side; overflow-wrap:anywhere }
+aside h2, aside summary { font-weight:620; font-size:1rem; line-height:1.4; letter-spacing:-.018em }
+aside h2 { display:flex; align-items:center; min-height:50px; border-bottom:1px solid var(--rule) }
+#types { padding:10px 0 18px }
+#types button { width:100%; justify-content:flex-start; color:var(--fade); font-weight:550; gap:11px;
+  font-variant-numeric:tabular-nums; margin-bottom:2px }
+#types button[aria-pressed=true] { background:var(--mist); color:var(--blue) }
+#types button span { margin-left:auto }
+aside details { border-top:1px solid var(--rule); padding-top:6px }
+summary { cursor:pointer; padding:12px 0 }
+dt { margin-top:10px; font-size:.9rem; font-weight:610 }
+dd, #model, #policy { font-size:.88rem; color:var(--fade); margin-top:4px }
+#policy { padding-bottom:16px }
+#night[data-state=error] { color:var(--amber) }
+.sr { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap }
+@media (max-width:960px) {
+  main { grid-template-columns:minmax(0,1fr) 262px; column-gap:4% }
+  header .shell { gap:8px }
+  nav a { padding:0 8px }
+  .filters { gap:14px }
+  article { grid-template-columns:58px minmax(0,1fr) }
+}
+@media (max-width:800px) {
+  main { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "chart" "feed" "side"; padding-top:24px }
+  header .shell { flex-wrap:wrap; padding:10px 0 0 }
+  nav { order:3; width:100%; gap:4px; padding-bottom:7px }
+  nav a { min-height:36px }
+  .intro { margin-bottom:18px }
+  .instrument { padding:11px 16px 10px; border-radius:10px; margin-bottom:12px }
+  #hours { margin-top:5px }
+  #hours button { height:42px; gap:2px }
+  #hours i { max-width:16px }
+  .scale { margin-top:6px }
+  .filters { flex-wrap:wrap; gap:0 16px }
+  #mobileType { display:flex; margin-top:12px; width:fit-content }
+  aside { margin-top:18px }
+  #typeRail { display:none }
+}
+@media (max-width:560px) {
+  .brand { font-size:1.16rem; gap:5px }
+  #capture { gap:5px }
+  #mic { font-size:.8rem; gap:6px }
+  #mode { padding:0 8px; margin-left:4px; font-size:.82rem }
+  h1 { font-size:clamp(1.85rem,8vw,2.35rem); margin:9px 0 }
+  #summary { font-size:.92rem }
+  .filters { justify-content:space-between; gap:0 5px }
+  .filters button { font-size:.84rem; gap:4px }
+  .filters button span { font-size:.78rem }
+  article { display:block; position:relative; padding:20px 0 }
+  article > time { position:absolute; right:0; top:20px }
+  .meta { padding-right:55px; gap:6px }
+  #brief { margin:6px 0 8px }
+  #brief button { grid-template-columns:5.6rem minmax(0,1fr) auto; font-size:.85rem; gap:4px }
+  #brief .type { padding-left:0; font-size:.78rem }
+  #brief .type svg { display:none }
+  .topic { margin-left:0; padding-left:7px }
+  .body { font-size:1.04rem }
+  .actions button { min-width:66px; padding:0 9px; min-height:44px }
+  .actions { gap:4px }
+}
+@media (max-width:380px) {
+  #mode svg, nav a svg { display:none }
+  .filters button { font-size:.79rem }
+  .actions button { min-width:0 }
+  .topic { flex-basis:100%; border:0; padding:0 }
+}
+@media (max-width:345px) { .brand svg { display:none } }
+</style>
+</head>
+<body>
+<header>
+  <div class="shell flex">
+    <a class="brand" href="/" aria-label="Harangue home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13v6m5-11v16m5-21v26m5-18v10m5-15v20m5-13v6"/></svg>
+      Harangue
+    </a>
+    <nav class="flex" aria-label="Main">
+      <a href="/" aria-current="page">Daily digest</a>
+      <a href="/archive">Archive</a>
+      <a href="/live">Live transcript<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5H8m11 0v11"/></svg></a>
+    </nav>
+    <div id="capture" class="flex">
+      <span id="mic" role="status" class="flex" aria-describedby="micDetail">Checking mic</span>
+      <button id="mode" class="bordered" disabled>Mute</button>
+    </div>
+  </div>
+  <p class="shell" id="micWarning" role="status" hidden></p>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="date">
+    <div class="flex">
+      <div class="flex wrap stretch">
+        <span id="dayLabel">Daily digest</span>
+        <span class="badge caution" id="demo" hidden>Sample data</span>
+      </div>
+      <button class="square bordered" id="previous" aria-label="Previous day" title="Previous day" disabled></button>
+      <label class="select" id="dayPicker" title="Choose a day">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/>
+          <path d="M8 3v4m8-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></svg>
+        <select id="day" aria-label="Choose a day" disabled></select>
+      </label>
+      <button class="square bordered" id="next" aria-label="Next day" title="Next day" disabled></button>
+      <button class="square" id="refresh" aria-label="Refresh digest" title="Refresh digest"></button>
+    </div>
+    <h1 id="date">Highlights</h1>
+    <p id="summary" aria-live="polite">Loading the digest…</p>
+    <noscript>Turn on JavaScript to review this day, or open the <a href="/archive">archive</a>.</noscript>
+  </section>
+  <section class="instrument" id="chart" aria-labelledby="chartTitle" hidden>
+    <div class="flex">
+      <h2 id="chartTitle" class="stretch">Highlights by hour</h2>
+      <span id="spanLabel"></span>
+    </div>
+    <div id="hours" role="group" aria-label="Filter by time"></div>
+    <div class="scale" aria-hidden="true">
+      <span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span>
+    </div>
+  </section>
+  <section class="feed" aria-label="Highlights">
+    <div class="flex" id="alert" role="alert" hidden>
+      <span class="stretch" id="error"></span><button id="retry" class="bordered">Reload</button>
+    </div>
+    <section id="brief" aria-label="At a glance" hidden>
+      <h2>At a glance</h2>
+      <div id="briefList"></div>
+    </section>
+    <div id="tabs" class="flex filters" role="group" aria-label="Filter by review status"></div>
+    <p id="destination" class="small" hidden></p>
+    <label class="select" id="mobileType" hidden>
+      <span id="typeLabel">All types</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      <select id="type" aria-label="Filter by type"></select>
+    </label>
+    <button id="clear" hidden></button>
+    <div id="notes"></div>
+    <p id="empty" hidden></p>
+    <p class="sr" id="result" role="status"></p>
+  </section>
+  <aside>
+    <div id="typeRail" hidden>
+      <h2>Filter by type</h2>
+      <div id="types" role="group" aria-label="Filter by type"></div>
+    </div>
+    <details open>
+      <summary>Device &amp; processing</summary>
+      <dl>
+        <dt>Microphone now</dt><dd id="micDetail">Checking the listener…</dd>
+        <dt id="night">Nightly digest</dt><dd id="nightDetail">Checking this day…</dd>
+        <dd id="model"></dd>
+        <dt id="memory">Memory</dt><dd id="policy">Checking settings…</dd>
+      </dl>
+    </details>
+  </aside>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const shown = new Set();
+let digest, busy = false, stale = false, tab = 'all', type = '', startHour = null;
+const tabs = {all:'All', pending:'To review', keep:'Kept', drop:'Dropped'};
+const kinds = {
+  '':'All types', todo:'To-do', deliverable:'Deliverable', reminder:'Reminder', prepare:'Research',
+  question:'Question', memory:'Memory', fact:'Observation', claim:'Claim', idea:'Idea',
+  event:'Event', decision:'Decision', preference:'Preference'
+};
+const stances = {observed:'As described', claimed:'Reported', idea:'Idea', suggestion:'Suggestion'};
+const checks = {supported:'Source supports this', overstated:'Goes beyond the source',
+  unsupported:'Unsupported', unchecked:'Unchecked'};
+const paths = {
+  previous:'m15 6-6 6 6 6', next:'m9 6 6 6-6 6', down:'m6 9 6 6 6-6',
+  refresh:'M20 10a8 8 0 1 0-.7 6M20 4v6h-6',
+  keep:'m4 12 5 5L20 6', undo:'M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12',
+  mute:'M10 5a3 3 0 0 1 5 1v4M9 9v2a3 3 0 0 0 4 3m-8-4v1a7 7 0 0 0 12 5m2-3v-3m-7 8v4M3 3l18 18',
+  resume:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1m-7 8v4',
+  all:'M4 5h16M4 12h16M4 19h16',
+  note:'M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6m-6 4h4',
+  todo:'M19 12v8H4V5h10M9 11l3 3 9-10',
+  reminder:'M4 17h16l-2-4V9a6 6 0 1 0-12 0v4zM10 21h4',
+  question:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+  prepare:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0m-1 5 6 6',
+  deliverable:'M3 6h7l2 2h9v12H3z',
+  idea:'M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8zm1 4h4',
+  mark:'M6 3h12v18l-6-4-6 4z',
+};
+
+// Strings from the transcript and model are always rendered as text.
+function node(tag, cls = '', text = '') {
+  const el = document.createElement(tag);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', Object.hasOwn(paths, name) ? paths[name] : paths.note);
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(path);
+  return svg;
+}
+function button(label, cls, click, glyph) {
+  const el = node('button', cls, label);
+  if (glyph) el.prepend(icon(glyph));
+  el.onclick = click;
+  return el;
+}
+const kindName = key => Object.hasOwn(kinds, key) ? kinds[key] : 'Note';
+const stateOf = note => note.decision || (note.auto && note.saved ? 'keep' : 'pending');
+const pad = n => String(n).padStart(2, '0');
+const countLabel = n => n + (n === 1 ? ' highlight' : ' highlights');
+const hour = note => /^([01]?\d|2[0-3]):[0-5]\d/.test(note.time) ? Number(note.time.split(':')[0]) : -1;
+const span = start => pad(start) + ':00–' + pad(start + 4) + ':00';
+
+// Keep the original wall clock, even when viewing the digest in another zone.
+function stamp(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/.exec(value);
+  if (!match) return value;
+  const [, day, time, zone] = match;
+  const date = new Date(day + 'T12:00:00Z');
+  if (isNaN(date)) return value;
+  const label = date.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
+  return label + ' at ' + time + (zone ? ' UTC' + (zone === 'Z' ? '' : zone) : '');
+}
+
+function drawChart() {
+  const counts = Array(24).fill(0);
+  for (const note of digest.notes) if (hour(note) >= 0) counts[hour(note)]++;
+  const max = Math.max(...counts);
+  $('chart').hidden = !max;
+  $('hours').replaceChildren();
+  if (!max) return;
+  const timed = counts.reduce((a,b) => a+b);
+  const label = startHour === null ? timed + ' timed' : span(startHour);
+  $('spanLabel').textContent = label;
+  for (let i = 0; i < 24; i += 4) {
+    const group = counts.slice(i, i+4);
+    const n = group.reduce((a,b) => a+b);
+    const b = button('', '', () => {
+      startHour = i === startHour ? null : i;
+      drawResults();
+      $('hours').children[i/4].focus({preventScroll:true});
+    });
+    b.title = span(i) + ', ' + countLabel(n);
+    b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-pressed', i === startHour);
+    b.disabled = n === 0;
+    for (const value of group) {
+      const bar = node('i', value ? '' : 'zero');
+      if (value) bar.style.height = (12 + 88 * value / max) + '%';
+      b.append(bar);
+    }
+    $('hours').append(b);
+  }
+}
+
+function drawFilters() {
+  drawChart();
+  $('clear').hidden = startHour === null;
+  if (startHour !== null) $('clear').textContent = span(startHour) + '  ×  Clear time filter';
+  const inTime = digest.notes.filter(note => startHour === null ||
+    (hour(note) >= startHour && hour(note) < startHour + 4));
+  const inType = inTime.filter(note => !type || type === note.kind);
+  $('tabs').replaceChildren();
+  for (const [key, label] of Object.entries(tabs)) {
+    const count = inType.filter(note => key === 'all' || stateOf(note) === key).length;
+    const b = button(label, '', () => {
+      tab = key;
+      drawResults();
+      $('tabs').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    });
+    b.setAttribute('aria-pressed', key === tab);
+    b.append(node('span', '', count));
+    $('tabs').append(b);
+  }
+  const inTab = note => tab === 'all' || stateOf(note) === tab;
+  const options = new Set(['', ...digest.notes.map(n => n.kind || 'note')]);
+  $('typeRail').hidden = $('mobileType').hidden = options.size <= 1;
+  $('types').replaceChildren();
+  $('type').replaceChildren();
+  for (const key of options) {
+    const count = inTime.filter(note => inTab(note) && (!key || key === note.kind)).length;
+    const b = button(kindName(key), '', () => {
+      type = key;
+      drawResults();
+      $('types').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    }, key || 'all');
+    b.setAttribute('aria-pressed', key === type);
+    b.append(node('span', '', count));
+    $('types').append(b);
+    $('type').add(new Option(kindName(key) + ' (' + count + ')', key, false, key === type));
+  }
+  $('typeLabel').textContent = kindName(type);
+  return inType.filter(inTab);
+}
+
+function evidence(note, index, controls, body) {
+  const quotes = note.quotes || [], records = note.records || [];
+  const count = quotes.length + records.length;
+  if (!count) {
+    controls.append(node('span', 'small stretch', 'No sources attached'));
+    return;
+  }
+  const panel = node('div', 'sources');
+  panel.id = 'source-' + index;
+  panel.hidden = !shown.has(note.id);
+  for (const quote of quotes) {
+    const q = node('blockquote', '', quote.text);
+    q.prepend(node('time', '', quote.time || 'Transcript'));
+    panel.append(q);
+  }
+  for (const ref of records) panel.append(node('p', 'small', 'Record · ' + ref));
+  const toggle = button(count + (count === 1 ? ' source' : ' sources'), 'evidence', () => {
+    panel.hidden = !panel.hidden;
+    if (panel.hidden) shown.delete(note.id);
+    else shown.add(note.id);
+    toggle.setAttribute('aria-expanded', !panel.hidden);
+  }, 'down');
+  toggle.setAttribute('aria-expanded', !panel.hidden);
+  toggle.setAttribute('aria-controls', panel.id);
+  controls.append(toggle);
+  body.append(panel);
+}
+
+function noteType(note, tag) {
+  const label = node(tag, 'type flex', kindName(note.kind || 'note'));
+  label.dataset.kind = note.kind;
+  label.prepend(icon(note.kind));
+  return label;
+}
+
+function drawBrief() {
+  $('briefList').replaceChildren();
+  for (const id of new Set(digest.brief || [])) {
+    const note = digest.notes.find(n => n.id === id && n.decision !== 'drop');
+    if (!note) continue;
+    const b = button('', '', () => {
+      shown.add(id);
+      reset();
+      const row = $('notes').children[digest.notes.indexOf(note)];
+      row.focus({preventScroll:true});
+      row.scrollIntoView({block:'start'});
+    });
+    b.title = note.text;
+    b.append(noteType(note, 'span'), node('span', 'excerpt', note.text), icon('down'));
+    $('briefList').append(b);
+    if ($('briefList').childElementCount === 3) break;
+  }
+  $('brief').hidden = !$('briefList').childElementCount;
+}
+
+function entry(note, index) {
+  const article = node('article');
+  article.tabIndex = -1;
+  const body = node('div');
+  const title = node('div', 'flex wrap meta');
+  title.append(noteType(note, 'h2'));
+  if (note.project) title.append(node('span', 'small topic', note.project));
+  if (note.marked) {
+    const mark = node('span', 'small marked flex', 'Marked');
+    mark.prepend(icon('mark'));
+    title.append(mark);
+  }
+  body.append(title, node('p', 'body', note.text));
+  if (note.due) body.append(node('p', 'due', 'Proposed time · ' + stamp(note.due)));
+  if (note.when && note.when !== note.due) body.append(node('p', 'due', 'As spoken · ' + note.when));
+  const badges = node('div', 'flex wrap');
+  if (Object.hasOwn(stances, note.stance)) badges.append(node('span', 'badge', stances[note.stance]));
+  const check = note.check || {};
+  const verdict = Object.hasOwn(checks, check.verdict) ? check.verdict : 'unchecked';
+  badges.append(node('span', verdict === 'supported' ? 'badge good' : 'badge caution', checks[verdict]));
+  if (note.saved) badges.append(node('span', 'badge good', note.auto ? 'Auto-saved to file' : 'Saved to file'));
+  if (note.kind === 'reminder') badges.append(node('span', 'badge', 'Not scheduled here'));
+  body.append(badges);
+  if (check.note) body.append(node('p', 'warning', check.note));
+  const controls = node('div', 'flex wrap actions');
+  body.append(controls);
+  evidence(note, index, controls, body);
+  const action = (decision, label, glyph) => {
+    const b = button(label, decision === 'keep' ? 'keep' : 'bordered', () => decide(note, decision, index), glyph);
+    b.dataset.decision = decision;
+    b.title = decision === 'keep' ? (digest.memory.enabled ? 'Keep and save to the memory file' : 'Mark as kept here')
+      : note.saved ? 'Remove this entry from the memory file and update the review' : label;
+    controls.append(b);
+  };
+  if (note.auto && note.saved && !note.decision) {
+    action('undo', 'Undo auto-save', 'undo');
+    action('keep', 'Keep', 'keep');
+  } else if (note.decision) {
+    controls.append(node('span', 'decision ' + (note.decision === 'drop' ? 'dropped' : ''),
+      note.decision === 'keep' ? 'Kept' : 'Dropped'));
+    action('undo', 'Undo', 'undo');
+  } else {
+    action('drop', 'Drop');
+    action('keep', 'Keep', 'keep');
+  }
+  article.append(node('time', 'time', note.time || '—'), body);
+  return article;
+}
+
+function drawResults() {
+  const list = drawFilters();
+  $('notes').replaceChildren(...list.map(entry));
+  $('result').textContent = countLabel(list.length) + ' shown.';
+  $('empty').hidden = !!list.length;
+  $('empty').textContent = digest.notes.length
+    ? 'No highlights match. Change the filters or show all highlights.'
+    : digest.night.detail || 'No highlights for this day. Check the archive for transcripts.';
+  if (!list.length && digest.notes.length) $('empty').append(button('Show all', '', reset));
+  lock();
+}
+function reset() {
+  tab = 'all';
+  type = '';
+  startHour = null;
+  drawResults();
+}
+
+function drawDigest(changedDay) {
+  const {day, days, notes, night, memory} = digest;
+  const date = day ? new Date(day + 'T12:00:00Z') : null;
+  const format = parts => date.toLocaleDateString('en-US', {timeZone:'UTC', ...parts});
+  $('dayLabel').textContent = date ? format({weekday:'long'}) : 'Daily digest';
+  $('date').textContent = date ? format({month:'long',day:'numeric',year:'numeric'}) : 'Highlights';
+  $('demo').hidden = !digest.demo;
+  const pending = notes.filter(note => stateOf(note) === 'pending').length;
+  const auto = notes.filter(note => note.saved && note.auto).length;
+  $('summary').replaceChildren(node('strong', '', countLabel(notes.length)),
+    notes.length ? (pending ? ', ' + pending + ' to review' : ', none left to review') : '',
+    auto ? ', ' + auto + ' auto-saved' : '');
+  $('day').replaceChildren(...days.map(d => new Option(d, d, false, d === day)));
+  $('night').dataset.state = night.state;
+  $('night').textContent = 'Nightly digest · ' + night.state;
+  $('nightDetail').textContent = night.detail;
+  $('model').textContent = [night.model, stamp(night.generated_at)].filter(Boolean).join(' · ');
+  $('memory').textContent = memory.enabled ? 'Memory file · ' + memory.count + ' saved' : 'Memory sync off';
+  const folder = memory.target === 'sandbox' ? 'the sample folder' :
+    memory.target === 'codex' ? 'the folder for Codex' :
+    memory.target === 'claude-code' ? 'the folder for Claude Code' : 'the configured folder';
+  $('destination').hidden = !notes.length || !memory.enabled;
+  $('destination').textContent = memory.error ? 'Memory sync pending.' :
+    'Keep writes to ' + folder + '. Undo removes the entry.';
+  $('policy').textContent = memory.enabled
+    ? 'Drop or undo removes the saved entry and prevents automatic saving of this highlight.'
+    : 'Keep marks a highlight as kept on this device. It does not write to memory.';
+  if (memory.error) {
+    $('memory').textContent = 'Memory sync needs attention';
+    $('policy').textContent = 'Check the configured memory folder and its write permissions. Retry the night run, then reload.';
+  }
+  drawBrief();
+  if (changedDay) {
+    shown.clear();
+    reset();
+  } else drawResults();
+}
+
+async function request(url, options = {}, timeout = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(url, {cache:'no-store', signal:controller.signal, ...options});
+    if (!response.ok) throw Error('Request failed');
+    return url === '/mode' ? true : await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function lock() {
+  const index = digest ? digest.days.indexOf(digest.day) : -1;
+  $('next').disabled = busy || index <= 0;
+  $('previous').disabled = busy || index < 0 || index >= digest.days.length - 1;
+  $('day').disabled = busy || index < 0;
+  $('refresh').disabled = $('retry').disabled = busy;
+  document.querySelectorAll('button[data-decision]').forEach(b => b.disabled = busy || stale);
+  $('notes').setAttribute('aria-busy', busy);
+}
+function notify(message) {
+  $('alert').hidden = !message;
+  $('error').textContent = message;
+}
+async function load(day = '') {
+  const data = await request('/api/digest' + (day ? '?day=' + encodeURIComponent(day) : ''));
+  if (!Array.isArray(data.notes) || !Array.isArray(data.days) || !data.memory || !data.night ||
+      (day && day !== data.day)) throw Error('Invalid digest');
+  const changed = !digest || digest.day !== data.day;
+  digest = data;
+  stale = false;
+  drawDigest(changed);
+  notify(data.memory.error ? 'Memory sync pending. Check the device details before relying on a save.' : '');
+  if (data.capture && !changing && (changed || data.demo)) showMic(data.capture);
+}
+async function refresh(day) {
+  if (busy) return;
+  busy = true;
+  lock();
+  try {
+    await load(day);
+  } catch {
+    stale = true;
+    if (digest) $('day').value = digest.day;
+    else $('summary').textContent = 'Digest unavailable';
+    notify(digest ? 'Could not refresh. These highlights may be out of date.' :
+      'Cannot reach the digest. Check the device connection, then reload.');
+  } finally {
+    busy = false;
+    lock();
+  }
+}
+async function decide(note, decision, index) {
+  if (busy || stale) return;
+  busy = true;
+  lock();
+  const day = digest.day;
+  let accepted = false;
+  try {
+    const reply = await request('/api/digest/decision', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({day, id:note.id, decision,
+        expected:digest.checks_previous_decision ? note.decision || '' : undefined})
+    });
+    if (!reply.ok) throw Error('Decision rejected');
+    accepted = true;
+    await load(day);
+  } catch {
+    stale = true;
+    notify(accepted ? 'Decision received. Reload to verify the latest state.' :
+      'Could not confirm this decision. Reload to check before trying again.');
+    $('alert').scrollIntoView({block:'nearest'});
+  } finally {
+    busy = false;
+    lock();
+    const rows = $('notes').children;
+    const row = rows[Math.min(index, rows.length-1)];
+    const target = stale ? $('retry') : row?.querySelector('button') || $('tabs').querySelector('[aria-pressed=true]');
+    target?.focus({preventScroll:true});
+  }
+}
+
+// A mode POST requests a change. Only the listener can confirm which state is live.
+let changing = false, pollTimer, pollId = 0, intended = '', modeError = '', pressedMode = '';
+let intentTime = 0;
+function showMic(capture = {}) {
+  const demo = digest?.demo || capture.demo;
+  const state = !demo && ['on','off','error'].includes(capture.mic) ? capture.mic : 'unknown';
+  const detail = capture.detail || 'Capture status unavailable. Check the device connection.';
+  const pending = detail.startsWith('Requested mode');
+  const resume = state === 'off' && !pending;
+  const label = {on:'Mic on', off:'Mic off', error:'Mic error', unknown:'Mic unknown'}[state];
+  if (intended && intended === state) {
+    intended = '';
+    modeError = '';
+  } else if (intended && Date.now() - intentTime > 12000) {
+    modeError = 'The listener did not confirm the requested mode. Check the device before trying again.';
+    intended = '';
+  }
+  const status = demo ? 'Mic disabled' : label;
+  if ($('mic').textContent !== status) $('mic').textContent = status;
+  $('mic').dataset.state = demo ? 'disabled' : state;
+  $('mic').title = $('micDetail').textContent = demo ? 'Microphone controls are disabled in this demo.' : detail;
+  const warning = demo ? '' : modeError || (intended ? 'Waiting for microphone confirmation…' :
+    (pending || state === 'unknown' || state === 'error' ? detail : ''));
+  $('micWarning').hidden = !warning;
+  if ($('micWarning').textContent !== warning) $('micWarning').textContent = warning;
+  const mode = resume ? 'listening' : 'muted';
+  if ($('mode').value !== mode) {
+    $('mode').value = mode;
+    $('mode').replaceChildren(icon(resume ? 'resume' : 'mute'), resume ? 'Resume' : 'Mute');
+  }
+  $('mode').disabled = !!(changing || demo || !digest || !capture.mic || (resume && intended));
+}
+async function poll() {
+  clearTimeout(pollTimer);
+  if (changing) return;
+  const id = ++pollId;
+  let capture;
+  try { capture = await request('/api/capture', {}, 2600); } catch { capture = {}; }
+  if (id !== pollId) return;
+  showMic(capture);
+  pollTimer = setTimeout(poll, 1800);
+}
+// Never reinterpret a held Mute button as permission to resume after a poll.
+for (const event of ['pointerdown','keydown']) {
+  $('mode').addEventListener(event, () => { pressedMode = $('mode').value; });
+}
+$('mode').onclick = async () => {
+  if (!digest || digest.demo || changing || $('mode').disabled) return;
+  const mode = $('mode').value;
+  const changed = pressedMode && pressedMode !== mode;
+  pressedMode = '';
+  if (changed) return;
+  changing = true;
+  $('mode').disabled = true;
+  ++pollId;
+  modeError = '';
+  intended = '';
+  try {
+    await request('/mode', {method:'POST', body:new URLSearchParams({mode})});
+    intended = mode === 'muted' ? 'off' : 'on';
+    intentTime = Date.now();
+  } catch {
+    modeError = 'Could not confirm the change. Check the microphone on the device.';
+  } finally {
+    changing = false;
+    poll();
+  }
+};
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    showMic();
+    poll();
+  }
+});
+for (const id of ['previous','next','refresh']) $(id).append(icon(id));
+$('previous').onclick = () => refresh(digest.days[digest.days.indexOf(digest.day)+1]);
+$('next').onclick = () => refresh(digest.days[digest.days.indexOf(digest.day)-1]);
+$('day').onchange = () => refresh($('day').value);
+$('refresh').onclick = $('retry').onclick = () => refresh(digest?.days.length ? digest.day : '');
+$('type').onchange = () => { type = $('type').value; drawResults(); };
+$('clear').onclick = () => { startHour = null; drawResults(); };
+poll();
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[Unit]
+Description=Harangue listener: microphone to text, no audio stored
+After=sound.target network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/harangue-next
+ExecStart=%h/harangue-next/.venv/bin/python -B pi/listener.py --config config.json
+UMask=0077
+NoNewPrivileges=true
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

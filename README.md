@@ -1,7 +1,14 @@
-# [Your name here]'s-Lab-Hub
-for [Interactive Device Design](https://github.com/FAR-Lab/Developing-and-Designing-Interactive-Devices/)
+# Hanle Gu’s Lab Hub
 
-Please place links here to the README.md's for each of your labs here:
+[INFO 5345 · Interactive Device Design · Fall 2026](https://github.com/IRL-CT/Interactive-Lab-Hub/tree/Fall2026)
+
+## Final project
+
+[Harangue · A bilingual Raspberry Pi device for reviewing changes to everyday plans](Final%20Project/)
+
+[Software and demo](Final%20Project/harangue-next/) · [3D models and assembly](Final%20Project/hardware/) · [Testing plan](Final%20Project/testing/protocol.md)
+
+## Labs
 
 [Lab 1. Recreating the Masters](Lab%201/)
 
@@ -13,8 +20,4 @@ Please place links here to the README.md's for each of your labs here:
 
 [Lab 5. Observant Systems: Overnight Sensation](Lab%205/)
 
-Lab 6. Little Interactions Everywhere
-
-Final Project
-
-
+[Lab 6. Color Cocktail Bar](Lab%206/)

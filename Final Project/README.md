@@ -10,13 +10,15 @@ I realized that I share changes like this in everyday conversations with friends
 
 *The prototype I measured for the enclosure. The tape shows the long edge of the assembly, including the protruding microphone.*
 
-[Try the offline demo](harangue-next/README.md#try-it-without-a-pi) · [Build the device](#4-archive-and-reproduction) · [Testing protocol](testing/protocol.md)
+[Try the offline demo](harangue-next/README.md#try-it-without-a-pi) · [Build the device](#4-archive-and-reproduction) · [Print the case](hardware/README.md) · [Testing protocol](testing/protocol.md)
 
 ## 1. Concept
 
-My plan is to derive from waht we learn from lab3 and lab4, where we utilized voice recognition and on device LLM deployment. I plan to  mount the pi with a 3D printed housing on the back of my laptop. It would allow the pi to be powered off computer and operate 24/7( as long as compuer has battery). Pi with on device voice recognition and llm deployment will be able to recognise and understnad the scenarios I am in and pick up conversations between me and other people, then use a more powerful LLM to process data in to usable context memories. 
+I wanted to build on what I learned about speech recognition and local language models in Labs 3 and 4. I planned to mount a Raspberry Pi in a 3D-printed case on the back of my laptop and power it over USB-C. I already carry the laptop, and the person across from me would be able to see whether the microphone was on.
 
-I built around a Raspberry Pi 5, a Mini PiTFT and a USB microphone I already had. The display has two buttons, so I also planned some quick action such as mute and flagging upon development.
+I started with a Raspberry Pi 5, a Mini PiTFT and a USB microphone I already had. The two buttons let me mute the microphone or mark a moment without opening the laptop. I could leave the decision about what to remember until the next morning, when I could check the words in private.
+
+The build changed after I tested it. The Pi handles bilingual speech recognition, and my computer runs the language model overnight. I used the device on a desk while developing the case. Laptop mounting and all-day power from the laptop still need testing.
 
 | Period | Planned work | Fallback |
 | --- | --- | --- |
@@ -26,16 +28,37 @@ I built around a Raspberry Pi 5, a Mini PiTFT and a USB microphone I already had
 | Dec 1–7 | Exercise the controls with people, revise the case and prepare the live demonstration | Show the live transcript separately if the overnight system is unavailable. |
 | Dec 8–14 | Consolidate the documentation, reproducible examples and individual course deliverables | Keep voice identification and automatic scene labeling out of the core build. |
 
-The laptop mount remains a design goal. The second enclosure is a bench prototype. Its slide locks hold the shell together. They do not attach it to a laptop.
+### Enclosure concept drafts in OpenSCAD
+
+I wanted anyone across the table to see whether Harangue was listening and be able to reach the mute button. I measured my Pi 5 with the rubber base, display and USB microphone in place. I used those measurements to develop two enclosure drafts in OpenSCAD with AI assistance.
+
+**Draft 1 · A two-piece shell**
+
+The first draft keeps the Pi on its rubber base. The tray supports the edges of the base, and the lid slips over the tray. I left the display opening wide enough to reach both buttons from the side. The cutout at the opposite corner leaves the microphone exposed.
+
+![First OpenSCAD enclosure draft with the lid lifted off the tray on the left and the two parts assembled on the right](images/enclosure-v1.png)
+
+[First print in OpenSCAD](hardware/v1/harangue_shell.scad) · [Tray](hardware/v1/tray.stl) · [Lid](hardware/v1/lid.stl)
+
+**Draft 2 · A lid that locks in place**
+
+I wanted to secure the lid without adding screws and still be able to take the Pi out. The second draft adds two short rails. An orange key slides over each rail to hold the tray and lid together. The keys secure the enclosure itself. Mounting it on the laptop remains a separate step.
+
+![Second OpenSCAD enclosure draft showing both orange keys installed on the left and the four parts separated on the right](images/enclosure.png)
+
+[Slide-lock model in OpenSCAD](hardware/harangue_lock_v2.scad) · [Printable parts](hardware/stl/) · [Assembly guide](hardware/README.md)
 
 ## 2. Functioning project
+
+The prototype lets me capture a conversation, review a suggested update and save it to a private file that an assistant can read. I tested this handoff in a sandbox. Connecting Muse and changing an existing reminder still require a separate integration.
 
 ### A conversation, a button press and a note
 
 1. **Start with consent.** The first boot is muted. Press A to listen. The green screen shows the microphone state, sound level and amount of speech captured. English and Chinese share one transcript.
 2. **Mark a moment.** Press B as a conversation gets interesting. The device records a timestamp and briefly confirms the mark. The processor can use the preceding two minutes and the following 30 seconds as context.
 3. **Mute and verify.** Press A again. The interface continues to report an open microphone until the listener confirms it has closed. If the listener stops reporting, the screen says the microphone state is unknown.
-4. **Review the day.** Hold B to end the listening session. After processing, open the daily digest, choose a note and expand its source. Keep or drop the note. Undo retracts the decision from the managed memory file when that connection is enabled.
+4. **Finish the session.** After muting, hold B to put the device to sleep. Putting it to sleep while listening can schedule a morning restart.
+5. **Review the day.** Open the daily digest, choose a note and expand its source. Keep or drop the note. Undo withdraws a saved note from the managed file. An assistant that already copied the note may still have it.
 
 ![Rendered states for listening, muted, sleeping, pending microphone changes, review and overnight status](images/panel-states.png)
 
@@ -44,7 +67,7 @@ The laptop mount remains a design goal. The second enclosure is a bench prototyp
 ### What runs where
 
 ```mermaid
-flowchart LR
+flowchart TD
     U[USB microphone] --> V[Voice activity detection]
     V --> S[SenseVoice on Pi]
     S --> T[Timestamped local text]
@@ -64,7 +87,7 @@ Speech samples stay in memory during recognition. The Pi stores text and timesta
 
 The live view starts with an empty page. Only utterances that begin after the page opens appear. New lines arrive after a pause and local recognition. This lets me show the device in class without displaying a previous conversation.
 
-[See the bilingual live view with sample text](images/sample-live.png)
+![Live view showing fictional English and Chinese lines with the microphone disabled](images/sample-live.png)
 
 The night reader proposes notes with line references. The program retrieves the words from the original lines. A second model pass checks each proposal against its cited evidence. The digest selects up to three priorities and lets me filter by time, type and review state. A claim can be worth checking without qualifying as a priority.
 
@@ -72,13 +95,13 @@ The night reader proposes notes with line references. The program retrieves the 
 
 *The screenshot uses a fictional bilingual day processed on Windows. The single automatic save is confined to a test folder.*
 
-The classroom prototype used the Pi for capture and a computer for processing. The archived revision also has a Pi-side job runner. I ran its language model on Windows. A local model is the default. An API requires an explicit opt-in and credentials. The memory connector is off by default. Optional automatic entries require a hardware mark, a supported observation and a phrase I approved in advance. The program cannot schedule a reminder or send a message.
+In my tests on Windows the same local model made both passes. The archive includes a Pi-side job runner. Remote processing requires explicit opt-in and sends eligible text and selected context to the chosen service. Memory export is off by default. Optional automatic saves require a hardware mark, a supported observation and a phrase approved in advance. Harangue cannot schedule a reminder or send a message.
 
 ## 3. Documentation of design process
 
-### Exploration of ideas
+### From the physical prototype to the enclosure
 
-[Author material pending: dated photographs of my original sketches and handwritten notes.]
+The [measurement photo](images/prototype.jpg) shows why the microphone needs its own opening. It extends beyond the board, and the display sits above the GPIO header. The [two CAD drafts](#enclosure-concept-drafts-in-openscad) document how the enclosure developed around those constraints. My original classroom sketches and handwritten notes are not included here.
 
 ### What changed during the build
 
@@ -104,13 +127,23 @@ The faster model made two word errors in the short English comparison where Whis
 
 A separate two-core trial of the 4B language model on the uncooled Pi reached 84 °C in about 36 seconds and stopped before it completed a sample. That result is why my tested configuration gives the Pi the listening job and runs the larger model on the computer.
 
-### Enclosure development
+### The first print
 
-I measured the board with its rubber base, display and microphone still attached. The case had to leave the buttons usable and keep pressure off the display. The replacement design gives the assembly 26 mm of internal clearance. A tray and vented lid meet along two short rails. Two removable keys capture the rails.
+I confirmed that the assembly needed 26 mm of internal height. Both [enclosure drafts](#enclosure-concept-drafts-in-openscad) preserve that clearance and the six ventilation slots above the processor. I started the first print at MakerLAB using the two-piece design. The slide-lock version has been checked digitally. I still need to test the fit and temperature during an extended run with the lid on.
 
-![Closed and exploded CAD views of the second enclosure, with the two locking keys in orange](images/enclosure.png)
+### What happened to the flight reminder
 
-*The CAD model and print preparation were checked digitally. I have not verified a sustained, fully enclosed run or a load-bearing laptop attachment.*
+I tested the travel example with fictional text and a local Qwen model on Windows. Each trial began with “I'm going to Boston in June. I need to look for flights.” I varied the lunch conversation and checked the digest and the saved notes.
+
+| Update at lunch | What the software returned |
+| --- | --- |
+| “I might cancel my June trip to Boston.” | The digest was empty. It also omitted the morning task. |
+| “I've canceled my June trip to Boston. I don't need to look for flights anymore.” | The digest showed the cancellation and omitted the flight search. |
+| “My friend canceled her June trip to Boston. I'm still going.” | The note included both statements. It still contained my friend's plans. |
+
+I then moved the explicit cancellation to the next day. On the first night I kept “I need to look for flights.” The note had already lost the destination and month. The next digest was empty, and the old task remained until I used Undo. A future review screen needs to show the old task next to the new quote so I can confirm which plan changed.
+
+The [replay](testing/replay_travel.py) uses typed examples and temporary storage. It tests the night processor and saved notes independently of the microphone, participants and Muse.
 
 ## 4. Archive and reproduction
 
@@ -119,11 +152,11 @@ I measured the board with its rubber base, display and microphone still attached
 | Raspberry Pi 5, 8 GB, rubber base | USB-C power. [Setup and dependencies](harangue-next/README.md) |
 | Adafruit 1.14-inch Mini PiTFT | GPIO header, SPI display. Chip select on GPIO 5, data/command on 25, backlight on 22, buttons A and B on 23 and 24. [Display driver and controls](harangue-next/pi/screen.py) |
 | USB microphone | Plugs into a USB-A port. [Capture and local recognition](harangue-next/pi/listener.py) |
-| Printable case | [OpenSCAD source](hardware/harangue_lock_v2.scad), [printable parts](hardware/stl/) and [fit sequence](hardware/README.md) |
+| Printable case | [Two-piece first print](hardware/v1/), [slide-lock source](hardware/harangue_lock_v2.scad), [printable parts](hardware/stl/) and [fit sequence](hardware/README.md) |
 | Review software | [Night runner](harangue-next/pi/night.py), [source checks](harangue-next/pc/whole_contract.py), [dashboard](harangue-next/pi/templates/dashboard.html) and [private memory writer](harangue-next/pi/bridge.py) |
-| Verification | [Automated tests](harangue-next/tests/) and [local model evaluation](harangue-next/validate_local.py) |
+| Verification | [Automated tests](harangue-next/tests/), [local model evaluation](harangue-next/validate_local.py) and [travel replay](testing/replay_travel.py) |
 
-To try the interaction without a Pi, start in the `Final Project` folder with Python 3.11 or later.
+To try the interaction without a Pi, start in the `Final Project` folder with Python 3.11 or later. These commands use a macOS or Linux shell. The [software guide](harangue-next/README.md#try-it-without-a-pi) includes Windows instructions.
 
 ```sh
 cd harangue-next
@@ -133,7 +166,9 @@ python -m pip install -r requirements.txt
 python demo.py
 ```
 
-Open [the local sample](http://127.0.0.1:7816/). Choose a highlight, expand its source, then undo the sample save. The demo uses a temporary folder and fixed model responses. It does not open a microphone. For actual inference on a computer with the local model installed, run `python validate_local.py`.
+Open [the local sample](http://127.0.0.1:7816/). Choose a highlight, expand its source, then undo the sample save. The demo uses a temporary folder and fixed model responses. It leaves the microphone off. Stop it with Ctrl+C. For a quick check without the web page, run `python demo.py --check`.
+
+To rerun the [flight example](#what-happened-to-the-flight-reminder), start Ollama locally with `qwen3.5:4b` installed. From the same `harangue-next` directory, run `python ../testing/replay_travel.py`. Compare `suggestions`, `saved` and `after_undo`. Model output can vary.
 
 For a hardware build, follow the [Pi setup instructions](harangue-next/README.md#first-use-on-the-pi). The archive omits model weights, private settings, participant recordings and personal transcripts. Start with the device on a desk and verify mute before testing it with anyone.
 
@@ -143,11 +178,11 @@ The [test protocol](testing/protocol.md) asks whether someone can identify the m
 
 In a bench test on the Pi, a software mute command closed the capture stream. Restoring listening reopened it, and the web page followed both changes. A separate test used synthesized speech to check recognition on the Pi and the keep-and-withdraw sequence across devices. These tests establish device behavior. They do not measure whether a new user can understand the controls.
 
-[Participant evidence pending: consented video link, tasks attempted, observed behavior, feedback and the change made after testing.]
+The participant study and video are pending. The next test asks someone to check which flight task is still saved, find the source and withdraw the outdated note. I will compare their expectations with the saved notes and repeat the task after revising the design.
 
 ## 6. Reflections on process
 
-[Reserved for my independently written personal reflection.]
+My individual reflection is a separate course submission.
 
 ## 7. Group work distribution questionnaire
 
@@ -155,6 +190,8 @@ Solo project by Hanle Gu. I was responsible for the device design, hardware inte
 
 ## AI use
 
-I used Claude Code and OpenAI Codex for implementation, debugging, test automation and documentation. Claude Code helped turn the project plan into a build schedule, worked on the original capture and review software, enclosure modeling and benchmarks, and drafted the initial documentation. Codex helped with the Pi display and capture controls, model adapters, evidence checking, dashboard, memory connector, evaluation and editing this write-up. I also used language models inside the prototype to generate and check note candidates.
+I supplied the hardware photographs, confirmed the enclosure height and chose to work on the case before the laptop mount. Claude Code produced the starting model for a bare board. OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts.
+
+Claude Code also helped turn the project plan into a build schedule, worked on the original capture and review software and benchmarks, and drafted the initial documentation. Codex helped with the Pi display and capture controls, model adapters, evidence checking, dashboard, memory connector, evaluation, the fictional travel replay and editing this write-up. I also used language models inside the prototype to generate and check note candidates.
 
 The concept came from my own class work. The early sketches and personal reflection have been left for me to supply independently. The example dashboard uses fictional data. Software tests and generated examples are identified separately from participant evidence.

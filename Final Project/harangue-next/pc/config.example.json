@@ -1,0 +1,14 @@
+{
+  "pi_host": "raspberrypi",
+  "pi_app": "/home/pi/harangue",
+  "pi_store": "/home/pi/harangue/store",
+  "ollama_url": "http://127.0.0.1:11434",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "inbox": "memory-inbox",
+  "local_days": "LOCAL_ONLY/days",
+  "block_gap_minutes": 10,
+  "block_chars": 5000,
+  "max_notes": 12,
+  "num_ctx": 8192
+}
