@@ -2,6 +2,10 @@
 
 **Hanle Gu · INFO 5345 · Interactive Device Design · Fall 2026**
 
+**Prototype demo (3:19)** · [Timestamps and testing](#5-video-and-testing-with-people) · [Download MP4](https://raw.githubusercontent.com/Mmmmmmarius/Interactive-Lab-Hub/Fall2026/Final%20Project/media/harangue-demo.mp4) · [All six labs](../README.md)
+
+https://github.com/user-attachments/assets/100f6fc6-75ca-4d6e-aac9-4fb0f6ff417b
+
 I use Muse, an always-on AI assistant, to keep track of everyday tasks. I appreciate being reminded about things I might otherwise forget. What frustrates me is how long those reminders can outlast the plans behind them. I might ask Muse to help me plan a trip and look for flights, then decide a few days later to cancel. Unless I specifically remember to tell Muse, it keeps nudging me to book a flight I no longer need.
 
 I realized that I share changes like this in everyday conversations with friends, classmates, and family. I might mention over lunch that the trip is off, but it rarely occurs to me to open a separate chat just to tell Muse the same thing. My goal with Harangue is to help an assistant stay up to date without making me repeat myself. With everyone’s consent, Harangue would use on-device speech recognition to transcribe conversations and a small local language model to flag relevant moments. A more capable model would then turn those moments into updates I could review before sharing them with my assistant.
@@ -179,14 +183,26 @@ For a hardware build, follow the [Pi setup instructions](harangue-next/README.md
 
 ## 5. Video and testing with people
 
+I tested the controls myself with the Pi in front of my laptop so you can see both screens respond to the same button press.
+
+| Time | What to look for |
+| --- | --- |
+| 0:46 | I press A to mute the microphone, press it again to resume listening, then tap B to mark a moment. |
+| 1:57 | I switch from English to Mandarin and count aloud. The transcript shows Chinese characters followed by the digits 123456. |
+| 2:10 | I mute the microphone, then hold B until the screen changes from **Muted** to **Sleeping**. |
+| 2:29 | I open the daily digest. It uses sample data so I can show the review screen without sharing private conversations. |
+
+I mention Whisper in the video. I used it in an earlier build. The [current Pi configuration](harangue-next/pi/config.example.json) uses Silero to detect speech and SenseVoice Small to transcribe it. This demo covers English and Mandarin.
+
+### Test plan and bench results
+
 The [test protocol](testing/protocol.md) asks whether someone can identify the microphone state, stop listening without instructions, mark a passage and recognize an inaccurate suggestion on the review page. It separates consent to participate from permission to record or share footage.
 
 In a bench test on the Pi, a software mute command closed the capture stream. Restoring listening reopened it, and the web page followed both changes. A separate test used synthesized speech to check recognition on the Pi and the keep-and-withdraw sequence across devices. These tests establish device behavior. They do not measure whether a new user can understand the controls.
 
-The participant study and video are pending. The next test asks someone to check which flight task is still saved, find the source and withdraw the outdated note. I will compare their expectations with the saved notes and repeat the task after revising the design.
+For the next test, I plan to ask someone to find the saved flight reminder, check the original quote and withdraw the outdated task. I’ll compare what they expect to find with what the file actually contains, revise the design and repeat the test.
 
-## 
 ## AI use
 
-OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts.
+OpenAI Codex adapted the OpenSCAD geometry to my hardware, helped develop the slide locks, generated the CAD views and checked the printable parts. Codex also helped compress and embed the video, check the timestamps and write the video notes in Section 5.
 Claude Code also helped turn the project plan into a build schedule, worked on the original capture and review software and benchmarks, and drafted the initial documentation. 
